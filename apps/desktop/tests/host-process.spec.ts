@@ -361,3 +361,15 @@ it.each([undefined, '', 7])('rejects malformed Platform account identity %s on p
   expect(changed.mock.calls).toEqual([[null]])
   await host.stop()
 })
+
+it('forwards quit requests from the Host over IPC', async () => {
+  const runtime = projectWithHost(HTTP_HOST.replace("process.send({ type: 'ready'",
+    "process.send({ type: 'quit' }); process.send({ type: 'ready'"))
+  const onQuit = vi.fn()
+  const host = new DesktopHostProcess(
+    process.execPath, runtime, runtime, undefined, process.env, undefined, undefined, undefined, undefined, undefined, onQuit,
+  )
+  hosts.push(host)
+  await host.start()
+  expect(onQuit).toHaveBeenCalledOnce()
+})

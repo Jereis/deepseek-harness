@@ -572,7 +572,7 @@ async function main(): Promise<void> {
           segmentBytes: 256 * 1024, recordBytes: 4096, queuedBytes: 64 * 1024,
         })
         operationJournal.enqueue(JSON.stringify(record))
-      })
+      }, () => { app.quit() })
     runningHostStderr = () => host.stderrTail()
     return {
       start: async () => {
