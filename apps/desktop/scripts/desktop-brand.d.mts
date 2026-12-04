@@ -10,6 +10,8 @@ export declare function readDesktopBrand(env?: NodeJS.ProcessEnv): {
   icons: { windows?: string; macos?: string; windowsTray?: string }
   installerAssets?: string
   shortcutName?: string
+  companyName?: string
+  description?: string
   welcome?: DesktopWelcomeDelegate
   packageName?: string
 }

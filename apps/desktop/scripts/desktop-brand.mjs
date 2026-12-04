@@ -44,11 +44,13 @@ const PATTERNS = {
  * method answering whether the welcome entry is required; see `src/welcome-delegate.ts`),
  * `cliCommandMenu` (`false` keeps the command-line manager out of installed builds' menu),
  * `userDataDir` (Electron userData relative to the application-data directory, 1–4 `/`-separated segments),
+ * `companyName` (packaged manifest `author.name`, which supplies the Windows executable company name and installer publisher),
+ * `description` (packaged manifest `description`, which supplies the Windows executable file description),
  * and `packageName` (packaged manifest `name`, which names the updater cache `%LOCALAPPDATA%\<packageName>-updater`;
  * upstream's `@deepseek-ai/dsh-desktop` otherwise, shared by every distribution that keeps it).
  * DSH_DESKTOP_DISPLAY_VERSION, a semantic version, becomes the brand's displayed `version`.
  * @param {NodeJS.ProcessEnv} env - build environment.
- * @returns {{ brand: import('../src/brand.ts').DesktopBrand, icons: { windows?: string, macos?: string, windowsTray?: string }, installerAssets?: string, shortcutName?: string, welcome?: import('../src/welcome-delegate.ts').DesktopWelcomeDelegate, packageName?: string }}
+ * @returns {{ brand: import('../src/brand.ts').DesktopBrand, icons: { windows?: string, macos?: string, windowsTray?: string }, installerAssets?: string, shortcutName?: string, companyName?: string, description?: string, welcome?: import('../src/welcome-delegate.ts').DesktopWelcomeDelegate, packageName?: string }}
  */
 export function readDesktopBrand(env = process.env) {
   const file = env.DSH_DESKTOP_BRAND_FILE?.trim()
@@ -65,8 +67,10 @@ export function readDesktopBrand(env = process.env) {
       throw fail(`displayName.${locale} must be a non-empty string`)
     }
   }
-  if (value.shortcutName !== undefined && (typeof value.shortcutName !== 'string' || value.shortcutName.trim() === '')) {
-    throw fail('shortcutName must be a non-empty string')
+  for (const field of ['shortcutName', 'companyName', 'description']) {
+    if (value[field] !== undefined && (typeof value[field] !== 'string' || value[field].trim() === '')) {
+      throw fail(`${field} must be a non-empty string`)
+    }
   }
   const icons = {}
   for (const platform of ['windows', 'macos']) {
@@ -119,6 +123,8 @@ export function readDesktopBrand(env = process.env) {
     icons,
     ...(installerAssets === undefined ? {} : { installerAssets }),
     ...(value.shortcutName === undefined ? {} : { shortcutName: value.shortcutName }),
+    ...(value.companyName === undefined ? {} : { companyName: value.companyName }),
+    ...(value.description === undefined ? {} : { description: value.description }),
     ...(welcome === undefined ? {} : { welcome }),
     ...(value.packageName === undefined ? {} : { packageName: value.packageName }),
   }

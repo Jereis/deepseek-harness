@@ -172,4 +172,22 @@ describe('desktop brand', () => {
     expect(packageConfig({ ...LANGTU, userDataDir: 'LangtuAssistant/desktop' }).extraMetadata.dshDesktopUserDataDir)
       .toBe('LangtuAssistant/desktop')
   })
+
+  it('hands the brand company name and description to the packaged manifest, and keeps upstream metadata without them', () => {
+    const branded = packageConfig({ ...LANGTU, companyName: '廊图网', description: '廊图网电脑版' }).extraMetadata
+    expect(branded.author).toEqual({ name: '廊图网' })
+    expect(branded.description).toBe('廊图网电脑版')
+    const unbranded = packageConfig(LANGTU).extraMetadata
+    expect(unbranded).not.toHaveProperty('author')
+    expect(unbranded).not.toHaveProperty('description')
+  })
+
+  it.each([
+    ['an empty companyName', { companyName: ' ' }, 'companyName'],
+    ['a non-string companyName', { companyName: 7 }, 'companyName'],
+    ['an empty description', { description: ' ' }, 'description'],
+    ['a non-string description', { description: 7 }, 'description'],
+  ])('rejects %s', (_label, override, field) => {
+    expect(() => readDesktopBrand({ DSH_DESKTOP_BRAND_FILE: brandFile({ ...LANGTU, ...override }) })).toThrow(field)
+  })
 })
