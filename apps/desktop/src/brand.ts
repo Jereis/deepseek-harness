@@ -23,6 +23,11 @@ export interface DesktopBrand {
    */
   readonly cliCommandMenu?: boolean
   /**
+   * Whether the application menu offers Developer Tools outside developer mode.
+   * `false` hides it until development mode or renderer developer mode enables it.
+   */
+  readonly devToolsMenu?: boolean
+  /**
    * Electron userData directory relative to the OS application-data directory, `/`-separated,
    * so a distribution's single-instance lock, Web session storage and logs stay apart from
    * upstream's. Absent keeps Electron's default, derived from the package name.

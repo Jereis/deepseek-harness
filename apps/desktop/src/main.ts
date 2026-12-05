@@ -1250,6 +1250,8 @@ async function main(): Promise<void> {
       { role: 'hideOthers', label: currentDesktopLocale().messages.hideOtherApplications },
       { role: 'unhide', label: currentDesktopLocale().messages.showAllApplications }, { type: 'separator' }]
     : []
+  let developerMode = false
+  const showDevToolsMenu = (): boolean => DESKTOP_BRAND.devToolsMenu !== false || development || developerMode
   const applicationItems = (): MenuItemConstructorOptions[] => [
     // Windows has no system About panel; Electron's fallback is a plain
     // message box, so the shell shows its own dimmed dialog instead.
@@ -1273,7 +1275,7 @@ async function main(): Promise<void> {
         quitWithoutConfirmation()
       } },
     ] : [],
-    { role: 'toggleDevTools', label: currentDesktopLocale().messages.toggleDevToolsMenu },
+    ...showDevToolsMenu() ? [{ role: 'toggleDevTools' as const, label: currentDesktopLocale().messages.toggleDevToolsMenu }] : [],
     { type: 'separator' },
     ...hideCommands,
     { role: 'quit', ...(darwin ? { label: currentDesktopLocale().messages.quitApplication }
@@ -1285,14 +1287,23 @@ async function main(): Promise<void> {
     devToolsF12Shortcut,
   ]
   const refreshApplicationMenu = (): void => {
+    const devToolsVisible = showDevToolsMenu()
     Menu.setApplicationMenu(Menu.buildFromTemplate(process.platform === 'win32'
-      ? windowsDevToolsShortcuts : [{
+      ? (devToolsVisible ? windowsDevToolsShortcuts : []) : [{
         label: darwin ? app.name : currentDesktopLocale().messages.application,
-        submenu: [...applicationItems(), devToolsF12Shortcut],
+        submenu: [...applicationItems(), ...(devToolsVisible ? [devToolsF12Shortcut] : [])],
       }, ...platformMenus()]))
     tray?.relabel()
   }
   refreshApplicationMenu()
+  ipcMain.on(DESKTOP_IPC.developerModeSet, (event, enabled: unknown) => {
+    if (mainWindow === undefined || event.sender !== mainWindow.webContents
+      || event.senderFrame !== mainWindow.webContents.mainFrame) return
+    if (!event.senderFrame.url.startsWith(`${SCHEME}://app/`)) return
+    if (typeof enabled !== 'boolean' || developerMode === enabled) return
+    developerMode = enabled
+    refreshApplicationMenu()
+  })
   const trayIconPath = development ? process.env.DSH_DESKTOP_DEV_TRAY_ICON ?? join(app.getAppPath(), 'resources', 'tray-windows.ico')
     : join(process.resourcesPath, 'tray.ico')
   if (process.platform === 'win32') {

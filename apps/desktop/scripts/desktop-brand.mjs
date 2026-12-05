@@ -99,6 +99,7 @@ export function readDesktopBrand(env = process.env) {
     welcome = Object.freeze({ page, gate })
   }
   if (value.cliCommandMenu !== undefined && typeof value.cliCommandMenu !== 'boolean') throw fail('cliCommandMenu must be a boolean')
+  if (value.devToolsMenu !== undefined && typeof value.devToolsMenu !== 'boolean') throw fail('devToolsMenu must be a boolean')
   if (value.userDataDir !== undefined && (typeof value.userDataDir !== 'string' || !USER_DATA_DIR.test(value.userDataDir)
     || value.userDataDir.split('/').some(segment => segment.endsWith('.') || segment.endsWith(' ')))) {
     throw fail(`userDataDir must match ${USER_DATA_DIR} with no segment ending in a dot or space`)
@@ -116,6 +117,7 @@ export function readDesktopBrand(env = process.env) {
     artifactPrefix: value.artifactPrefix,
     ...(version ? { version } : {}),
     ...(value.cliCommandMenu === undefined ? {} : { cliCommandMenu: value.cliCommandMenu }),
+    ...(value.devToolsMenu === undefined ? {} : { devToolsMenu: value.devToolsMenu }),
     ...(value.userDataDir === undefined ? {} : { userDataDir: value.userDataDir }),
   })
   return {
