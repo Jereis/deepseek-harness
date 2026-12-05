@@ -175,8 +175,8 @@ describe('desktop brand', () => {
 
   it('hands the brand company name and description to the packaged manifest, and keeps upstream metadata without them', () => {
     const branded = packageConfig({ ...LANGTU, companyName: '廊图网', description: '廊图网电脑版' }).extraMetadata
-    expect(branded.author).toEqual({ name: '廊图网' })
-    expect(branded.description).toBe('廊图网电脑版')
+    expect(branded).toHaveProperty('author', { name: '廊图网' })
+    expect(branded).toHaveProperty('description', '廊图网电脑版')
     const unbranded = packageConfig(LANGTU).extraMetadata
     expect(unbranded).not.toHaveProperty('author')
     expect(unbranded).not.toHaveProperty('description')
